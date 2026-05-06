@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <title>DevHub - Shaxsiy Boshqaruv Paneli</title>
+    <style>
+        :root {
+            --bg: #0a192f;
+            --card: #112240;
+            --accent: #64ffda;
+            --text: #ccd6f6;
+            --text-dim: #8892b0;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', -apple-system, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid #233554;
+            margin-bottom: 30px;
+        }
+
+        .logo { font-size: 24px; font-weight: bold; color: var(--accent); }
+
+        /* Loyihalar setkasi */
+        .project-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .project-card {
+            background: var(--card);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(100, 255, 218, 0.1);
+            transition: 0.3s ease;
+            position: relative;
+        }
+
+        .project-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+            box-shadow: 0 10px 30px rgba(2, 12, 27, 0.5);
+        }
+
+        .status-dot {
+            height: 10px;
+            width: 10px;
+            background-color: var(--accent);
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+        }
+
+        h3 { margin: 10px 0; color: var(--text); }
+        p { color: var(--text-dim); font-size: 14px; line-height: 1.5; }
+
+        .btn {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 8px 16px;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        .btn:hover {
+            background: rgba(100, 255, 218, 0.1);
+        }
+
+        /* Yangi loyiha qo'shish formasi */
+        .add-form {
+            background: var(--card);
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 40px;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr auto;
+            gap: 15px;
+            align-items: end;
+        }
+
+        input {
+            background: #020c1b;
+            border: 1px solid #233554;
+            padding: 10px;
+            color: white;
+            border-radius: 4px;
+            outline: none;
+        }
+
+        input:focus { border-color: var(--accent); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="logo">🚀 DevHub PRO</div>
+        <div id="clock" style="color: var(--text-dim);"></div>
+    </header>
+
+    <!-- Yangi loyiha qo'shish paneli -->
+    <div class="add-form">
+        <div>
+            <label style="display:block; font-size:12px; margin-bottom:5px;">Loyiha nomi</label>
+            <input type="text" id="pName" placeholder="Masalan: Expense Tracker" style="width:100%">
+        </div>
+        <div>
+            <label style="display:block; font-size:12px; margin-bottom:5px;">Fayl manzili (Link)</label>
+            <input type="text" id="pLink" placeholder="pro_editor.html" style="width:100%">
+        </div>
+        <div>
+            <label style="display:block; font-size:12px; margin-bottom:5px;">Qisqa ta'rif</label>
+            <input type="text" id="pDesc" placeholder="Matnlar bilan ishlash..." style="width:100%">
+        </div>
+        <button onclick="addProject()" style="padding:11px 25px; background:var(--accent); border:none; border-radius:4px; font-weight:bold; cursor:pointer;">QO'SHISH</button>
+    </div>
+
+    <!-- Loyihalar ro'yxati -->
+    <div class="project-grid" id="grid">
+        <!-- Loyihalar shu yerga tushadi -->
+    </div>
+</div>
+
+<script>
+    let projects = JSON.parse(localStorage.getItem('dev_hub_projects')) || [
+        { name: "Content Studio", link: "pro_editor.html", desc: "Professional matn tahrirlash asbobi." },
+        { name: "File Scanner", link: "pdf_scanner.html", desc: "Rasmlarni PDF-ga aylantirish tizimi." }
+    ];
+
+    function addProject() {
+        const name = document.getElementById('pName').value;
+        const link = document.getElementById('pLink').value;
+        const desc = document.getElementById('pDesc').value;
+
+        if(name && link) {
+            projects.push({ name, link, desc });
+            localStorage.setItem('dev_hub_projects', JSON.stringify(projects));
+            render();
+            // Tozalash
+            document.getElementById('pName').value = '';
+            document.getElementById('pLink').value = '';
+            document.getElementById('pDesc').value = '';
+        }
+    }
+
+    function deleteProject(index) {
+        if(confirm("Loyiha o'chirilsinmi?")) {
+            projects.splice(index, 1);
+            localStorage.setItem('dev_hub_projects', JSON.stringify(projects));
+            render();
+        }
+    }
+
+    function render() {
+        const grid = document.getElementById('grid');
+        grid.innerHTML = '';
+        projects.forEach((p, index) => {
+            grid.innerHTML += `
+                <div class="project-card">
+                    <span class="status-dot"></span>
+                    <small style="color:var(--accent)">Active Project</small>
+                    <h3>${p.name}</h3>
+                    <p>${p.desc}</p>
+                    <a href="${p.link}" target="_blank" class="btn">Loyihani ochish</a>
+                    <button onclick="deleteProject(${index})" style="background:none; border:none; color:#ff4d4d; cursor:pointer; font-size:12px; margin-left:15px;">O'chirish</button>
+                </div>
+            `;
+        });
+    }
+
+    // Soat
+    setInterval(() => {
+        document.getElementById('clock').innerText = new Date().toLocaleTimeString();
+    }, 1000);
+
+    render();
+</script>
+
+</body>
+</html>
